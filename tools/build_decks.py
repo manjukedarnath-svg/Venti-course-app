@@ -479,6 +479,7 @@ def shell(title, sections, code, thumb_from='cp-interactions.html'):
     head = s[:head_end]
     tail = s[s.rindex('</section>') + len('</section>'):]
     head = re.sub(r'<title>.*?</title>', '', head)
+    if 'deck-notes.js' not in tail: i_ = tail.rindex('</body>'); tail = tail[:i_] + '<script src="../deck-notes.js"></script>\n' + tail[i_:]
     head = head.replace('<script src="../support.js"></script>', f'<title>{e(title)}</title>\n<meta name="vc-live-room" content="{code}">\n<script src="../support.js"></script>', 1)
     head = head.replace('<script src="../vent-graphics.js"></script>', '<script src="../vent-graphics.js"></script>\n  <script src="../bedside-monitor.js"></script>\n  <script src="../patient-figure.js"></script>', 1)
     notes = [html.unescape(m) for m in re.findall(r'data-speaker-notes="([^"]*)"', sections)]

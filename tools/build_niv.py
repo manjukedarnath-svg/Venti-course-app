@@ -312,6 +312,21 @@ def full_talk():
                'More than thirty manufacturers use different names for the same mode and the same name for different modes. Rabec and the SomnoNIV group cut through it with three questions. What is controlled, pressure or volume? What starts inspiration, the patient or a timer? What ends it, the flow falling to a set fraction of its peak, or a set time? Pressure-targeted modes are used in more than nine of ten acute applications: they are better tolerated and they compensate for a moderate leak.', big=['1', '2', '3'])
     T += bd.reuse(SRC_LTV, 'S, ST, T')
     T += bd.reuse(SRC_LTV, 'Volume target')
+    T += table('AVAPS and iVAPS', 'Two ways to set a <em>target</em>', 'Philips Trilogy Evo workshop · ResMed iVAPS',
+               ['', 'AVAPS (Philips)', 'iVAPS (ResMed)'],
+               [['Target', 'Tidal volume', 'Alveolar ventilation: (VT − dead space) × rate'], ['You set', 'VT, IPAP min and max, EPAP, rate, Ti', 'Height, target rate, VT or MV; or learn targets'],
+                ['How it moves', '1–5 cmH₂O per minute (AVAPS rate)', 'PS between PS min and max'], ['Backup', 'Set rate; AVAPS-AE: auto, ≤ 20/min', 'iBR: ⅔ of target rate, rises with apnoea'],
+                ['EPAP', 'Fixed; AVAPS-AE: auto range', 'Fixed; AutoEPAP on some devices'], ['Child size', 'Trilogy > 5 kg; Evo from 2.5 kg', 'Indicated from 30 kg']],
+               'Two makers, two targets. AVAPS, on the Philips Trilogy, A40 and DreamStation AVAPS, targets a tidal volume: you set the volume, the IPAP minimum and maximum, EPAP, the backup rate and Ti, and the machine moves the pressure towards the target at a limited speed, one to five centimetres of water per minute; the first minute is not limited. AVAPS-AE adds an automatic EPAP range for the upper airway and an automatic backup rate near the resting rate, at most twenty. iVAPS, on the ResMed Lumis, Stellar and Astral, targets alveolar ventilation: tidal volume minus dead space, times rate. You enter height, from which it estimates dead space, a target patient rate, and a tidal or minute volume, or let it learn the targets from a few minutes of settled breathing. Its intelligent backup rate sits at two-thirds of the target rate and rises only when the child stops breathing. Size matters: ResMed indicates iVAPS from thirty kilograms; the Trilogy is for children over five kilograms, the Evo from two and a half.', widths=['260px', None, None], size=28)
+    T += bullets('Setting a volume target', 'Setting it up in a <em>child</em>', 'Rabec 2011 · Tobin ch. 18 · manufacturers',
+                 ['Fixed bilevel first: what settles her', 'Target 6–10 mL/kg ideal weight', 'EPAP for the airway, ≥ 4 on one limb', 'Min IPAP ≥ EPAP + 4; max for her worst night', 'Backup a little below her own rate', 'Check the night: download, SpO₂, CO₂'],
+                 'Setting a volume target in a child. Settle her on fixed bilevel first and see what pressures give a comfortable, adequate breath. Target about six to ten millilitres per kilo of ideal body weight, or let the machine learn the targets while she sleeps quietly. EPAP is for the upper airway, at least four on a single limb. The minimum IPAP at least EPAP plus four, so she is never left without support; the maximum high enough for her worst moment, REM sleep, scoliosis or a chest infection, but not above what you would accept. The backup or target rate a little below her own; Ti for her age. Then check the night: the download with delivered pressure, volume and leak, the oximetry and a CO2.', size=40)
+    T += table('Reading a volume target', 'Read the <em>pressure</em>, not just the volume', 'Rabec 2011 · manufacturers',
+               ['You see', 'It means', 'Do'],
+               [['IPAP pinned at the maximum', 'Not reaching the target', 'Find leak or obstruction, then raise max'], ['IPAP at the minimum, VT above target', 'The minimum does the work', 'Lower the minimum'],
+                ['Large leak, IPAP climbing', 'Volume estimate is wrong', 'Fix the mask first'], ['VT falls, IPAP rises, no better', 'Upper airway obstruction', 'Raise EPAP or use AutoEPAP'],
+                ['Pressure swinging all night', 'Target wrong for her', 'Reset target from settled breathing']],
+               'Reading a volume target means reading the pressure, not just the volume. IPAP pinned at the maximum: she is not reaching the target, because she is weak, obstructed, leaking or the target is too high; find the cause before you raise the maximum. IPAP sitting at the minimum with volumes above target: the minimum is doing all the work, so lower it. A large leak makes the volume estimate wrong and the machine chases it upwards: fix the mask first. Obstruction: volume falls, the machine pushes more IPAP, and that does not open the airway; raise EPAP or use AutoEPAP. And a pressure that swings all night is a target that is wrong for her.', widths=['560px', '520px', None], size=30)
     T += table('Starting settings', 'Where to <em>start</em>', 'Chang · Tobin · BPICC',
                ['Child', 'Start', 'Then'],
                [['Infant, bronchiolitis', 'Nasal CPAP 6–7', 'Up to 8; FiO₂ for SpO₂ 92–95%'], ['Hypercapnic, weak pump', 'ST · IPAP 8–10 / EPAP 4–5', 'IPAP up 1–2 at a time; backup near her rate'],
@@ -549,7 +564,7 @@ def build_cases():
 
 
 SHORT_PRIMER = ['The ladder', 'EPAP and IPAP', 'ICEMAN', 'Contraindications']
-SHORT_THEORY = {'nb1': ['High-flow', 'Humidity and the nose'], 'nb2': ['Nebulising'], 'np1': ['Which machine', 'S, ST, T', 'Volume target', 'Vented or non-vented'], 'np2': ['The one-hour review'], 'nx1': ['BPICC interfaces', 'Fitting each interface'], 'nx2': []}
+SHORT_THEORY = {'nb1': ['High-flow', 'Humidity and the nose'], 'nb2': ['Nebulising'], 'np1': ['Which machine', 'S, ST, T', 'Volume target', 'AVAPS and iVAPS', 'Setting a volume target', 'Reading a volume target', 'Vented or non-vented'], 'np2': ['The one-hour review'], 'nx1': ['BPICC interfaces', 'Fitting each interface'], 'nx2': []}
 
 
 def build_short():
@@ -657,7 +672,7 @@ def build_merged():
     T += ''.join(x for _, x in secs(N, 'Part 1', 'Quiz 5 · answer'))
     T += divider('Bridge', 'Halfway', 'When the mask goes <em>home</em>', 'Same machine, a different question',
                  'Halfway. In the PICU we ask whether non-invasive support will carry the child for hours or days until the cause turns. For the children in the second half the cause will not turn quickly: the pump is weak, the airway floppy, the lungs scarred. Then the questions are how long, through which airway, and how to get home.')
-    for l, x in secs(L, 'Part 1', 'Quiz 6 · answer', drop=('S, ST, T', 'Volume target')):
+    for l, x in secs(L, 'Part 1', 'Quiz 6 · answer', drop=('S, ST, T', 'Volume target', 'AVAPS and iVAPS', 'Setting a volume target', 'Reading a volume target')):
         m = re.match(r'Part (\d)$', l)
         if m:
             n = int(m.group(1)) + 5
