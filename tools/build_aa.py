@@ -325,9 +325,9 @@ SPECIAL = {'#ardsnet': ardsnet, '#deadspace': deadspace, '#pocus-day2': pocus_da
 
 def build_case(C, n_case, code):
     z = SCB[C['id']]
-    kind = 'ards' if C['id'] == 'sc-ards' else 'asthma'
+    kind = C.get('kind') or ('ards' if C['id'] == 'sc-ards' else 'asthma')
     stages = [s for s in z['stages'] if s.get('opts')]
-    ids = [PFX + ('ar' if kind == 'ards' else 'as') + str(i) for i in range(len(stages))]
+    ids = [PFX + (C.get('pfx') or ('ar' if kind == 'ards' else 'as')) + str(i) for i in range(len(stages))]
     out = bd.opener(f"{C['id']}_case", f'Case {n_case} of 2', C['name'].split(' · ')[0] + ', <em>' + C['name'].split(' · ')[1] + '</em>', C['open'],
                     ILL[C['id']][0], ' '.join(C['open']) + '. History only: the room works out the rest. Every phone follows its own patient from here.', code)
     course, last_v, last_key, last_mon = [], None, None, None
@@ -340,13 +340,13 @@ def build_case(C, n_case, code):
         nv0 = parse_vent(stages[i + 1].get('vent')) if i + 1 < len(stages) else None
         mon = sync_rr(mon, parse_vent(st.get('vent')) or (nv0 if i >= 2 else None), own=bool(st.get('vit')))
         v = parse_vent(st.get('vent'))
-        on_vent = i >= 2  # both children are intubated from stage 3 on
+        on_vent = i >= C.get('vent_from', 2)  # both children are intubated from stage 3 on (the long case from stage 4)
         if v:
             wx = dict(A.get('wave_extra') or {})
             if v['mode'] == 'NIV': wx['rr'] = num(dict(st.get('vit') or []).get('RR'), 30)
             key = scenario(vk(sid), v, C['kg'], kind, wx or None)
             last_v, last_key = v, key
-        elif on_vent and last_v and not st['t'].startswith('Intubated'):
+        elif on_vent and last_v and not st['t'].startswith('Intubated') and not st.get('novent'):
             v, key = last_v, last_key
         else:
             key = None
@@ -359,6 +359,7 @@ def build_case(C, n_case, code):
         if not v:
             scr['msg'] = 'Waiting for your settings' if st['t'].startswith('Intubated') else 'Not on the ventilator'
         if sid.lstrip('w') == 'as5': scr['msg'] = 'High-pressure alarm'
+        if st.get('novent'): scr['msg'] = st['novent']
         if st.get('img'): CXR[sid] = st['img']
         right = next(o for o in st['opts'] if o[1])
         nv = parse_vent(nxt.get('vent')) if nxt else None
