@@ -132,6 +132,7 @@
       <sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex; flex-direction:column; min-height:100%;">
           <div data-chord="ember" style="background:var(--surface-page); color:var(--text-primary); padding:36px 24px 28px; display:flex; flex-direction:column; gap:18px;">
+            <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ true }}"><img src="assets/logo/final/ventcourse-icon-192.png" alt="VentCourse" style="width:56px; height:56px; border-radius:14px; display:block; box-shadow:0 2px 10px rgba(0,0,0,.18);"></sc-if>
             <span style="font-family:var(--font-mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--text-secondary);">VentCourse · Paediatric ventilation</span>
             <h1 style="margin:0; font-family:var(--font-display); font-weight:400; font-size:54px; line-height:.94; letter-spacing:-.02em;">Every breath, <em>explained</em></h1>
             <div style="display:flex; flex-direction:column; gap:6px; font-size:15px; line-height:1.5;">
