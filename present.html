@@ -42,7 +42,23 @@ Promise.all(T.map(([f]) => fetch('talks/' + f + '.html', { method: 'GET' }).then
     nt.style.cssText = 'display:flex; align-items:center; justify-content:center; min-width:88px; min-height:44px; text-decoration:none; color:#1B1A17; background:#FFFFFF; border:1px solid #D2C5B1; border-radius:6px; font:500 13px/1 \'IBM Plex Mono\', monospace; letter-spacing:.14em; text-transform:uppercase;';
     const row = document.createElement('div'); row.style.cssText = 'display:flex; gap:10px; align-items:stretch;'; row.append(a, nt);
     list.appendChild(row); });
+  paint();
 });
+// every row its own colour: hues stepped by the golden angle so neighbours never look alike, light tint, darker border and label
+function paint() {
+  const main = document.querySelector('main');
+  const rows = [...list.children, ...[...main.children].filter(n => n !== list && (n.tagName === 'DIV' || n.tagName === 'A') && n.querySelector && (n.tagName === 'A' || n.querySelector('a')))];
+  const n = rows.length;
+  rows.forEach((r, i) => {
+    const h = Math.round((i * 137.508) % 360), bg = 'hsl(' + h + ',62%,88%)', bd = 'hsl(' + h + ',45%,66%)', fg = 'hsl(' + h + ',65%,27%)';
+    const links = r.tagName === 'A' ? [r] : [...r.querySelectorAll('a')];
+    links.forEach(a => {
+      a.style.background = bg; a.style.borderColor = bd; a.style.border = '1px solid ' + bd; a.style.color = '#1B1A17';
+      a.querySelectorAll('span').forEach((sp, k) => { if (k > 0) sp.style.color = fg; });
+      if (!a.querySelector('span')) a.style.color = fg;
+    });
+  });
+}
 </script>
 </body>
 </html>
