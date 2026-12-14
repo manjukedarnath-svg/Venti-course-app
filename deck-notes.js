@@ -40,7 +40,6 @@
   pane.id = 'vc-notes-pane';
   const PANE = 'position:fixed; z-index:2147483500; background:' + PAPER + '; color:' + INK + '; box-sizing:border-box; display:flex; flex-direction:column; gap:14px; overflow:auto; font-family:' + SANS + ';';
   pane.style.cssText = 'position:fixed; z-index:2147483500; background:' + PAPER + '; color:' + INK + '; box-sizing:border-box; display:none; flex-direction:column; gap:14px; overflow:auto; font-family:' + SANS + ';';
-  pane.addEventListener('keydown', e => e.stopPropagation());
   const head = document.createElement('div'); head.style.cssText = 'font:' + MONO + '; letter-spacing:.14em; text-transform:uppercase; color:' + MUTED + '; padding-right:180px; line-height:1.5;';
   const title = document.createElement('div'); title.style.cssText = 'font:' + SERIF + '; letter-spacing:-.01em;';
   const body = document.createElement('div'); body.style.cssText = 'font-size:19px; line-height:1.6; white-space:pre-wrap;';
@@ -53,9 +52,12 @@
   pane.append(head, title, body, next, nav);
 
   // Two shells: the <deck-stage> talks, and the masterclass page (#stage with section.on, data-notes).
-  const visible = () => { const box = kind === 'deck' ? deck : stageEl; return box ? Array.from(box.children).filter(n => n.tagName === 'SECTION') : []; };
+  // Third shell: the image talks (one picture per slide in #slide, data in a global S = [{img, note, label}], navigation by show(n)).
+  const imgSlides = () => { try { return (typeof S !== 'undefined' && Array.isArray(S)) ? S.map(x => ({ getAttribute: a => a === 'data-label' ? x.label : a === 'data-notes' ? x.note : null, hasAttribute: () => false, querySelector: () => null })) : []; } catch (e) { return []; } };
+  const visible = () => { if (kind === 'img') return imgSlides(); const box = kind === 'deck' ? deck : stageEl; return box ? Array.from(box.children).filter(n => n.tagName === 'SECTION') : []; };
   const notesOf = s => s.getAttribute('data-speaker-notes') || s.getAttribute('data-notes') || '';
   function go(d) {
+    if (kind === 'img') { if (typeof window.show === 'function') window.show(idx + d); return; }
     if (kind === 'mc') { window.dispatchEvent(new KeyboardEvent('keydown', { key: d > 0 ? 'ArrowRight' : 'ArrowLeft', bubbles: true })); return; }
     if (!deck) return;
     const all = visible(); let i = idx;
@@ -79,6 +81,15 @@
   }
   let paneW = 0, paneH = 0;
   function fitMc() {
+    if (kind === 'img') {
+      const st = document.getElementById('stage'), sl = document.getElementById('slide'), bar = document.getElementById('bar');
+      if (!st || !sl) return;
+      st.style.right = paneW ? paneW + 'px' : ''; st.style.bottom = paneH ? paneH + 'px' : '';
+      if (bar) bar.style.right = paneW ? paneW + 'px' : '';
+      const aw = window.innerWidth - paneW, ah = window.innerHeight - paneH;
+      sl.style.transform = 'scale(' + Math.min(aw / 1920, ah / 1080) + ')';
+      return;
+    }
     if (kind !== 'mc' || !stageEl) return;
     if (mode !== 'notes') { stageEl.style.left = ''; stageEl.style.top = ''; return; }
     const aw = window.innerWidth - paneW, ah = window.innerHeight - paneH, k = Math.min(aw / 1920, ah / 1080);
@@ -86,7 +97,7 @@
     stageEl.style.transform = 'translate(-50%,-50%) scale(' + k + ')'; stageEl.style.transformOrigin = 'center center';
   }
   function layout() {
-    if (!deck && !stageEl) return;
+    if (!deck && !stageEl && kind !== 'img') return;
     const wide = window.innerWidth >= 900;
     if (mode === 'notes') {
       const w = Math.round(Math.min(560, Math.max(340, window.innerWidth * 0.34)));
@@ -102,7 +113,7 @@
       if (deck) { deck.style.right = ''; deck.style.bottom = ''; }
       pane.style.display = 'none';
     }
-    bP.style.display = wide ? '' : 'none';
+    bP.style.display = wide && kind !== 'img' ? '' : 'none';
     [bS, bN].forEach(b => { const on = b.dataset.v === mode; b.style.background = on ? INK : 'transparent'; b.style.color = on ? PAPER : INK; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     window.dispatchEvent(new Event('resize'));
     fitMc();
@@ -116,9 +127,18 @@
   function init() {
     deck = document.querySelector('deck-stage');
     if (!deck) { const st = document.getElementById('stage'); if (st && st.querySelector(':scope > section[data-notes]')) { kind = 'mc'; stageEl = st; } }
-    if (!deck && !stageEl) { if ((init.n = (init.n || 0) + 1) < 40) setTimeout(init, 300); return; }
+    if (!deck && !stageEl && document.getElementById('slide') && imgSlides().length && typeof window.show === 'function') kind = 'img';
+    if (!deck && !stageEl && kind !== 'img') { if ((init.n = (init.n || 0) + 1) < 40) setTimeout(init, 300); return; }
     document.body.append(pane, sw);
     if (deck && typeof deck.index === 'number') idx = deck.index;
+    if (kind === 'img') {
+      const old = window.show, cur = () => { const n = parseInt((location.hash || '').slice(1), 10); return isNaN(n) ? 0 : n - 1; };
+      window.show = function (n) { const r = old.apply(this, arguments); const j = cur(); if (j !== idx) { idx = j; if (mode === 'notes') fill(); } return r; };
+      idx = cur();
+      const bn = document.getElementById('bn'); if (bn) bn.style.display = 'none';
+      const on = document.getElementById('notes'); if (on) on.style.display = 'none';
+      window.addEventListener('resize', () => requestAnimationFrame(fitMc));
+    }
     if (kind === 'mc') {
       const sync = () => { const i = visible().findIndex(x => x.classList.contains('on')); if (i >= 0 && i !== idx) { idx = i; if (mode === 'notes') fill(); } };
       sync(); new MutationObserver(sync).observe(stageEl, { subtree: false, childList: false, attributes: true, attributeFilter: ['class'], attributeOldValue: false });
