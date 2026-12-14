@@ -11,7 +11,7 @@
   const MONO = "500 12px/1 'IBM Plex Mono', ui-monospace, monospace";
   let mode = /[?&]view=notes\b/.test(location.search) ? 'notes' : 'slides';
   try { if (!/[?&]view=/.test(location.search) && sessionStorage.getItem('vc-deck-view') === 'notes') mode = 'notes'; } catch (e) {}
-  let deck = null, idx = 0, idleT = null;
+  let deck = null, idx = 0, idleT = null, kind = 'deck', stageEl = null;
 
   const css = document.createElement('style');
   css.textContent = '@media print { #vc-view-switch, #vc-notes-pane { display:none !important; } deck-stage { right:0 !important; bottom:0 !important; } }';
@@ -47,8 +47,11 @@
   nav.append(nb('← Previous', -1), nb('Next →', 1));
   pane.append(head, title, body, next, nav);
 
-  const visible = () => deck ? Array.from(deck.children).filter(n => n.tagName === 'SECTION') : [];
+  // Two shells: the <deck-stage> talks, and the masterclass page (#stage with section.on, data-notes).
+  const visible = () => { const box = kind === 'deck' ? deck : stageEl; return box ? Array.from(box.children).filter(n => n.tagName === 'SECTION') : []; };
+  const notesOf = s => s.getAttribute('data-speaker-notes') || s.getAttribute('data-notes') || '';
   function go(d) {
+    if (kind === 'mc') { window.dispatchEvent(new KeyboardEvent('keydown', { key: d > 0 ? 'ArrowRight' : 'ArrowLeft', bubbles: true })); return; }
     if (!deck) return;
     const all = visible(); let i = idx;
     do { i += d; } while (i >= 0 && i < all.length && all[i].hasAttribute('data-deck-skip'));
@@ -64,30 +67,40 @@
     head.textContent = (pos >= 0 ? 'Slide ' + (pos + 1) + ' of ' + shown.length : 'Backup slide') + ' · speaker notes';
     title.innerHTML = '';
     title.textContent = h ? plain(h.innerHTML) : (s.getAttribute('data-label') || '');
-    body.textContent = s.getAttribute('data-speaker-notes') || 'No notes for this slide.';
+    body.textContent = notesOf(s) || 'No notes for this slide.';
     let n = idx + 1; while (n < all.length && all[n].hasAttribute('data-deck-skip')) n++;
     next.textContent = n < all.length ? 'Next · ' + (all[n].getAttribute('data-label') || '') : 'Last slide';
     pane.scrollTop = 0;
   }
+  let paneW = 0, paneH = 0;
+  function fitMc() {
+    if (kind !== 'mc' || !stageEl) return;
+    if (mode !== 'notes') { stageEl.style.left = ''; stageEl.style.top = ''; return; }
+    const aw = window.innerWidth - paneW, ah = window.innerHeight - paneH, k = Math.min(aw / 1920, ah / 1080);
+    stageEl.style.left = (aw / 2) + 'px'; stageEl.style.top = (ah / 2) + 'px';
+    stageEl.style.transform = 'translate(-50%,-50%) scale(' + k + ')'; stageEl.style.transformOrigin = 'center center';
+  }
   function layout() {
-    if (!deck) return;
+    if (!deck && !stageEl) return;
     const wide = window.innerWidth >= 900;
     if (mode === 'notes') {
       const w = Math.round(Math.min(560, Math.max(340, window.innerWidth * 0.34)));
       const h = Math.round(window.innerHeight * 0.46);
-      deck.style.right = wide ? w + 'px' : '0';
-      deck.style.bottom = wide ? '0' : h + 'px';
+      paneW = wide ? w : 0; paneH = wide ? 0 : h;
+      if (deck) { deck.style.right = wide ? w + 'px' : '0'; deck.style.bottom = wide ? '0' : h + 'px'; }
       pane.style.cssText = PANE + (wide
         ? '; top:0; right:0; bottom:0; left:auto; width:' + w + 'px; height:auto; padding:72px 28px 24px; border-left:1px solid ' + LINE + ';'
         : '; left:0; right:0; bottom:0; top:auto; width:auto; height:' + h + 'px; padding:20px 16px 16px; border-top:1px solid ' + LINE + ';');
       fill();
     } else {
-      deck.style.right = ''; deck.style.bottom = '';
+      paneW = paneH = 0;
+      if (deck) { deck.style.right = ''; deck.style.bottom = ''; }
       pane.style.display = 'none';
     }
     bP.style.display = wide ? '' : 'none';
     [bS, bN].forEach(b => { const on = b.dataset.v === mode; b.style.background = on ? INK : 'transparent'; b.style.color = on ? PAPER : INK; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     window.dispatchEvent(new Event('resize'));
+    fitMc();
   }
   function setMode(m) { mode = m; try { sessionStorage.setItem('vc-deck-view', m); } catch (e) {} layout(); wake(); }
   function wake() {
@@ -97,9 +110,16 @@
   }
   function init() {
     deck = document.querySelector('deck-stage');
-    if (!deck) { setTimeout(init, 300); return; }
+    if (!deck) { const st = document.getElementById('stage'); if (st && st.querySelector(':scope > section[data-notes]')) { kind = 'mc'; stageEl = st; } }
+    if (!deck && !stageEl) { if ((init.n = (init.n || 0) + 1) < 40) setTimeout(init, 300); return; }
     document.body.append(pane, sw);
-    if (typeof deck.index === 'number') idx = deck.index;
+    if (deck && typeof deck.index === 'number') idx = deck.index;
+    if (kind === 'mc') {
+      const sync = () => { const i = visible().findIndex(x => x.classList.contains('on')); if (i >= 0 && i !== idx) { idx = i; if (mode === 'notes') fill(); } };
+      sync(); new MutationObserver(sync).observe(stageEl, { subtree: false, childList: false, attributes: true, attributeFilter: ['class'], attributeOldValue: false });
+      visible().forEach(x => new MutationObserver(sync).observe(x, { attributes: true, attributeFilter: ['class'] }));
+      window.addEventListener('resize', () => requestAnimationFrame(fitMc));
+    }
     document.addEventListener('slidechange', e => { if (e.detail && typeof e.detail.index === 'number') { idx = e.detail.index; if (mode === 'notes') fill(); } });
     window.addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
