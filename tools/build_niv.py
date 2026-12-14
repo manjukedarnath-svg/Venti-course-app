@@ -459,7 +459,7 @@ def full_talk():
               'Last check. The one-hour review.', 'C. Intubate now, planned.')
     T += bullets('Takeaways', 'Take <em>home</em>', 'Five lines',
                  ['High-flow 2 L/kg/min; review at 1–2 h', 'EPAP opens, IPAP − EPAP ventilates', 'Fit the mask before the pressure', 'Start early, in mild to moderate disease', 'At one hour, decide: fail early, not late'], 'Five lines to take home. High-flow at two litres per kilogram, reviewed at one to two hours. EPAP opens the lung and the airway; the difference between IPAP and EPAP ventilates. Fix the mask, the leak, the stomach and the child before you touch the pressures. Start early, in mild to moderate disease, in a child who can protect the airway. And at the one-hour review, decide: failing early is safer than failing late.', size=46)
-    T += bullets('Try it', 'Replay it in the <em>app</em>', 'VentCourse', ['Learn · Module 09 · 31 lessons', 'Cases · Sim scenarios 13–15', 'Home NIV: Sim scenarios 03–07'],
+    T += bullets('Try it', 'Replay it in the <em>app</em>', 'VentCourse', ['Learn · Module 09 · 32 lessons', 'Cases · Sim scenarios 13–15', 'Home NIV: Sim scenarios 03–07'],
                  'Everything in this talk is in VentCourse. Module 09, High-flow, NIV and long-term ventilation, has thirty-one lessons: oxygen and high-flow, CPAP and bilevel, then the long term. Sim scenarios thirteen to fifteen put you on the machine: the infant with bronchiolitis, the boy with pneumonia, and the girl just extubated. Scenarios three to seven take NIV home.')
     T += ending('Thank you', 'VentCourse · Module 09', 'Make the mask fit the <em>child</em>.', 'Then the pressures. Then the hour. · Thank you',
                 'Fit the mask to the child, then set the pressures, then watch the hour. Thank you.')
@@ -549,7 +549,7 @@ def build_cases():
 
 
 SHORT_PRIMER = ['The ladder', 'EPAP and IPAP', 'ICEMAN', 'Contraindications']
-SHORT_THEORY = {'nb1': ['High-flow', 'Humidity and the nose'], 'nb2': ['Nebulising'], 'np1': ['Vented or non-vented'], 'np2': ['The one-hour review'], 'nx1': ['BPICC interfaces', 'Fitting each interface'], 'nx2': []}
+SHORT_THEORY = {'nb1': ['High-flow', 'Humidity and the nose'], 'nb2': ['Nebulising'], 'np1': ['Which machine', 'S, ST, T', 'Volume target', 'Vented or non-vented'], 'np2': ['The one-hour review'], 'nx1': ['BPICC interfaces', 'Fitting each interface'], 'nx2': []}
 
 
 def build_short():
@@ -669,8 +669,8 @@ def build_merged():
     T += bullets('Takeaways', 'Take <em>home</em>', 'Six lines',
                  ['High-flow 2 L/kg/min; review at 1–2 h', 'EPAP opens, IPAP − EPAP ventilates', 'Fit the mask before the pressure', 'At one hour, decide: fail early', 'PMV: 21 days, 6 hours, NIV counts', 'Trach distress: blocked or out'],
                  'Six lines. High-flow at two litres per kilogram, reviewed at one to two hours. EPAP opens the lung and the airway; the difference between IPAP and EPAP ventilates. Fix the mask, the leak, the stomach and the child before the pressures. At the one-hour review, decide: failing early is safer than failing late. Prolonged ventilation is twenty-one days at six hours a day, and NIV counts. And a child with a tracheostomy in distress has a blocked or displaced tube until proven otherwise.', size=44)
-    T += bullets('Try it', 'Replay it in the <em>app</em>', 'VentCourse', ['Learn · Module 09 · 31 lessons', 'Cases · Sim scenarios 13–15: acute NIV', 'Cases · Sim scenarios 03–07: home NIV', 'Riya: the tracheostomy case discussion'],
-                 'Everything in this talk is in VentCourse. Module 09 has thirty-one lessons, from oxygen devices to decannulation. Sim scenarios thirteen to fifteen are the acute NIV children, three to seven the home ventilation children, and Riya walks through the tracheostomy decisions.')
+    T += bullets('Try it', 'Replay it in the <em>app</em>', 'VentCourse', ['Learn · Module 09 · 32 lessons', 'Cases · Sim scenarios 13–15: acute NIV', 'Cases · Sim scenarios 03–07: home NIV', 'Riya: the tracheostomy case discussion'],
+                 'Everything in this talk is in VentCourse. Module 09 has thirty-two lessons, from oxygen devices to decannulation. Sim scenarios thirteen to fifteen are the acute NIV children, three to seven the home ventilation children, and Riya walks through the tracheostomy decisions.')
     T += ending('Thank you', 'VentCourse · Module 09', 'Fit the mask, then plan the road <em>home</em>.', 'Train the family. Know the drill. · Thank you',
                 'Fit the mask to the child, watch the first hour, and when the child will not come off, plan the road home and the road off. Thank you.')
     return bd.shell('High-flow, NIV and long-term ventilation', T, code)

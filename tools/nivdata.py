@@ -30,7 +30,7 @@ NIV_CASES = [
     after=S(mode='ST', modeLong='Bilevel ST · oronasal mask', set=[['IPAP', '14'], ['EPAP', '8'], ['Backup', '16'], ['Ti', '0.9'], ['FiO₂', '0.6']], meas=[['VTe', '150 mL'], ['RR', '40'], ['Leak', 'Small']], wave='niv-p1',
             mon=[['HR', '138'], ['SpO₂', '94'], ['RR', '40'], ['BP', '104/62']], happen='Bilevel by oronasal mask, NG tube, the 1-hour review and the intubation plan written',
             why='EPAP is the PEEP; IPAP − EPAP unloads the muscles.'),
-    theory=['ICEMAN', 'EPAP and IPAP', 'Which machine', 'Vented or non-vented', 'BiPAP or NIV', 'Initiation', 'Who to start']),
+    theory=['ICEMAN', 'EPAP and IPAP', 'Which machine', 'S, ST, T', 'Volume target', 'Vented or non-vented', 'BiPAP or NIV', 'Initiation', 'Who to start']),
   S(id='np2', head='The one-hour <em>review</em>', eyebrow='Case 2 · one hour on bilevel', fig='child', sup='niv',
     scr=S(mode='ST', modeLong='Bilevel ST · oronasal mask', set=[['IPAP', '14'], ['EPAP', '8'], ['Backup', '16'], ['Ti', '0.9'], ['FiO₂', '0.7']], meas=[['VTe', '300 mL'], ['mL/kg', '15'], ['RR', '52'], ['PaCO₂', '44']], wave='niv-p2',
           mon=[['HR', '165'], ['SpO₂', '89'], ['RR', '52'], ['BP', '100/58']], note='Single words, drowsy between questions'),
