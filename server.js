@@ -206,6 +206,11 @@ http.createServer((req, res) => {
       if (/[\\/]talks[\\/][^\\/]+\.html$/.test(file) && /iPhone|iPad|iPod|Android|Mobile/i.test(req.headers['user-agent'] || '')) {
         data = Buffer.from(data.toString('utf8').replace(/<section data-deck-skip[\s\S]*?<\/section>\n?/g, '').replace(/<section ([^>]*?)data-deck-skip([^>]*)>[\s\S]*?<\/section>\n?/g, ''));
       }
+      // master class pages are built in another project: add the Slides · Notes · Presenter switch if a rebuild dropped it
+      if (/[\\/]masterclass[\\/].+[\\/]live[^\\/]*\.html$/.test(file)) {
+        const t = data.toString('utf8');
+        if (!/deck-notes\.js/.test(t) && /<\/body>/i.test(t)) { const i = t.toLowerCase().lastIndexOf('</body>'); data = Buffer.from(t.slice(0, i) + '<script src="/deck-notes.js"></script>' + t.slice(i)); }
+      }
       res.writeHead(200, {
         'Content-Type': TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream',
         'Content-Security-Policy': CSP,

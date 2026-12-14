@@ -7,8 +7,13 @@
 (function () {
   if (window.__vcDeckNotes) return; window.__vcDeckNotes = true;
   if (/[?&]_snthumb=/.test(location.search) || window.self !== window.top && /thumb/i.test(window.name || '')) return;
-  const INK = '#1B1A17', PAPER = '#F3EDE3', EMBER = '#B04428', MUTED = '#6E6A63', LINE = '#D2C5B1';
-  const MONO = "500 12px/1 'IBM Plex Mono', ui-monospace, monospace";
+  // Solstice colours for the talks; the master class page (#stage with data-notes) gets its own navy and gold.
+  const MC = !document.querySelector('deck-stage') && /[\/]masterclass[\/]/.test(location.pathname);
+  const INK = MC ? '#F6F5F0' : '#1B1A17', PAPER = MC ? '#14162E' : '#F3EDE3', EMBER = MC ? '#D0BB68' : '#B04428', MUTED = MC ? '#B9B7C9' : '#6E6A63', LINE = MC ? 'rgba(246,245,240,.18)' : '#D2C5B1';
+  const BTN = MC ? '#1E2142' : '#fff';
+  const MONO = MC ? "500 13px/1 'Oswald', 'IBM Plex Mono', sans-serif" : "500 12px/1 'IBM Plex Mono', ui-monospace, monospace";
+  const SERIF = MC ? "700 30px/1.15 'Playfair Display', Georgia, serif" : "400 30px/1.1 'Instrument Serif', Georgia, serif";
+  const SANS = MC ? "'Montserrat', system-ui, sans-serif" : "'Hanken Grotesk', system-ui, sans-serif";
   let mode = /[?&]view=notes\b/.test(location.search) ? 'notes' : 'slides';
   try { if (!/[?&]view=/.test(location.search) && sessionStorage.getItem('vc-deck-view') === 'notes') mode = 'notes'; } catch (e) {}
   let deck = null, idx = 0, idleT = null, kind = 'deck', stageEl = null;
@@ -33,16 +38,16 @@
 
   const pane = document.createElement('aside');
   pane.id = 'vc-notes-pane';
-  const PANE = 'position:fixed; z-index:2147483500; background:' + PAPER + '; color:' + INK + '; box-sizing:border-box; display:flex; flex-direction:column; gap:14px; overflow:auto; font-family:"Hanken Grotesk", system-ui, sans-serif;';
-  pane.style.cssText = 'position:fixed; z-index:2147483500; background:' + PAPER + '; color:' + INK + '; box-sizing:border-box; display:none; flex-direction:column; gap:14px; overflow:auto; font-family:"Hanken Grotesk", system-ui, sans-serif;';
+  const PANE = 'position:fixed; z-index:2147483500; background:' + PAPER + '; color:' + INK + '; box-sizing:border-box; display:flex; flex-direction:column; gap:14px; overflow:auto; font-family:' + SANS + ';';
+  pane.style.cssText = 'position:fixed; z-index:2147483500; background:' + PAPER + '; color:' + INK + '; box-sizing:border-box; display:none; flex-direction:column; gap:14px; overflow:auto; font-family:' + SANS + ';';
   pane.addEventListener('keydown', e => e.stopPropagation());
   const head = document.createElement('div'); head.style.cssText = 'font:' + MONO + '; letter-spacing:.14em; text-transform:uppercase; color:' + MUTED + '; padding-right:180px; line-height:1.5;';
-  const title = document.createElement('div'); title.style.cssText = "font:400 30px/1.1 'Instrument Serif', Georgia, serif; letter-spacing:-.01em;";
+  const title = document.createElement('div'); title.style.cssText = 'font:' + SERIF + '; letter-spacing:-.01em;';
   const body = document.createElement('div'); body.style.cssText = 'font-size:19px; line-height:1.6; white-space:pre-wrap;';
   const next = document.createElement('div'); next.style.cssText = 'font:' + MONO + '; letter-spacing:.12em; text-transform:uppercase; color:' + EMBER + '; line-height:1.5; margin-top:auto; padding-top:10px; border-top:1px solid ' + LINE + ';';
   const nav = document.createElement('div'); nav.style.cssText = 'display:flex; gap:10px;';
   const nb = (t, d) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
-    b.style.cssText = 'flex:1; min-height:44px; border:1px solid ' + LINE + '; border-radius:6px; background:#fff; color:' + INK + '; font:' + MONO + '; letter-spacing:.14em; text-transform:uppercase; cursor:pointer;';
+    b.style.cssText = 'flex:1; min-height:44px; border:1px solid ' + LINE + '; border-radius:6px; background:' + BTN + '; color:' + INK + '; font:' + MONO + '; letter-spacing:.14em; text-transform:uppercase; cursor:pointer;';
     b.addEventListener('click', () => go(d)); return b; };
   nav.append(nb('← Previous', -1), nb('Next →', 1));
   pane.append(head, title, body, next, nav);
