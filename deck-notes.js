@@ -128,7 +128,7 @@
     deck = document.querySelector('deck-stage');
     if (!deck) { const st = document.getElementById('stage'); if (st && st.querySelector(':scope > section[data-notes]')) { kind = 'mc'; stageEl = st; } }
     if (!deck && !stageEl && document.getElementById('slide') && imgSlides().length && typeof window.show === 'function') kind = 'img';
-    if (!deck && !stageEl && kind !== 'img') { if ((init.n = (init.n || 0) + 1) < 40) setTimeout(init, 300); return; }
+    if (!deck && !stageEl && kind !== 'img') { if ((init.n = (init.n || 0) + 1) < 120) setTimeout(init, 300); return; }
     document.body.append(pane, sw);
     if (deck && typeof deck.index === 'number') idx = deck.index;
     if (kind === 'img') {
